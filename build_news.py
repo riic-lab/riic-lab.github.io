@@ -144,10 +144,11 @@ def load_fragment(folder: Path) -> str | None:
     text = BARE_SRC_RE.sub(
         lambda m: f"src={m.group(1)}news/{folder.name}/{m.group(2)}{m.group(1)}", text
     )
-    # News cards sit below the fold. Lazy-loading them keeps the browser's
-    # "load" event (which the template waits for before showing the header)
-    # from being delayed by megabytes of card images.
-    return re.sub(r"<img(?![^>]*\bloading=)", '<img loading="lazy" decoding="async"', text)
+    # Decode off the main thread. Images load eagerly on purpose: with lazy
+    # loading, visitors who jump straight to a section via the menu saw empty
+    # boxes until each image arrived. The header no longer waits for the
+    # images (see main.js), and the files are web-sized, so eager is fine.
+    return re.sub(r"<img(?![^>]*\bdecoding=)", '<img decoding="async"', text)
 
 
 def format_date(folder_name: str) -> str:
